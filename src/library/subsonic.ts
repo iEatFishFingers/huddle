@@ -32,6 +32,10 @@ export type Song = {
   starred?: string;
   playCount?: number;
   contentType?: string;
+  /** OpenSubsonic: the recording's ISRC codes, when the file is tagged with them. */
+  isrc?: string[];
+  /** OpenSubsonic: every artist credited on the song (`artist` is one display string). */
+  artists?: { id?: string; name: string }[];
 };
 
 export type Album = {
@@ -60,6 +64,7 @@ export type Playlist = {
   public?: boolean;
   created?: string;
   changed?: string;
+  comment?: string;
 };
 
 export type Artist = {
@@ -73,7 +78,8 @@ export type Artist = {
 
 export type Genre = { value: string; songCount?: number; albumCount?: number };
 
-export type StarTarget = { id?: string; albumId?: string; artistId?: string };
+/** Each field may list several ids to star or unstar them in one call. */
+export type StarTarget = { id?: string | string[]; albumId?: string; artistId?: string };
 
 export type SearchResult = { artists: Artist[]; albums: Album[]; songs: Song[] };
 
@@ -292,6 +298,12 @@ export class SubsonicClient {
     return { artists: asArray(res.artist), albums: asArray(res.album), songs: asArray(res.song) };
   }
 
+  /** Songs only, paged with `offset`. An empty query lists the whole library (OpenSubsonic requires servers to support it). */
+  async searchSongs(query: string, count = 500, offset = 0, signal?: AbortSignal): Promise<Song[]> {
+    const r = await this.call('search3', { query, artistCount: 0, albumCount: 0, songCount: count, songOffset: offset }, signal);
+    return asArray((r.searchResult3 as { song?: Song | Song[] } | undefined)?.song);
+  }
+
   /** All artists, flattened across the A-Z index groups. */
   async artists(signal?: AbortSignal): Promise<Artist[]> {
     const r = await this.call('getArtists', {}, signal);
@@ -355,13 +367,19 @@ export class SubsonicClient {
     return playlist;
   }
 
+  /** Replaces every song in the playlist, in this order (createPlaylist with a playlistId). */
+  async replacePlaylistSongs(id: string, songIds: string[]): Promise<void> {
+    await this.call('createPlaylist', { playlistId: id, songId: songIds });
+  }
+
   async updatePlaylist(
     id: string,
-    change: { name?: string; songIdsToAdd?: string[]; songIndexesToRemove?: number[] },
+    change: { name?: string; comment?: string; songIdsToAdd?: string[]; songIndexesToRemove?: number[] },
   ): Promise<void> {
     await this.call('updatePlaylist', {
       playlistId: id,
       name: change.name,
+      comment: change.comment,
       songIdToAdd: change.songIdsToAdd,
       songIndexToRemove: change.songIndexesToRemove,
     });

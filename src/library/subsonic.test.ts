@@ -104,6 +104,14 @@ async function main() {
   eq((await client.playlist('p1')).songs.map((s) => s.id), ['s9'], 'playlist entries');
   const found = await client.search('hit');
   eq([found.albums.length, found.songs.length], [1, 1], 'search results');
+  eq((await client.searchSongs('', 500, 1000)).map((s) => s.id), ['s3'], 'searchSongs returns songs');
+  check(/query=&/.test(calls[calls.length - 1].url) && calls[calls.length - 1].url.includes('songOffset=1000') && calls[calls.length - 1].url.includes('albumCount=0'), 'searchSongs pages songs only');
+  await client.replacePlaylistSongs('p1', ['s1', 's2']);
+  check(/createPlaylist\?.*playlistId=p1.*songId=s1&songId=s2/.test(calls[calls.length - 1].url), 'replacePlaylistSongs uses createPlaylist with playlistId');
+  await client.updatePlaylist('p1', { comment: 'Hi there' });
+  check(calls[calls.length - 1].url.includes('comment=Hi%20there'), 'updatePlaylist sets a comment');
+  await client.star({ id: ['s1', 's2'] });
+  check(calls[calls.length - 1].url.includes('id=s1&id=s2'), 'star several songs at once');
   const stream = client.streamUrl('s1');
   check(stream.includes('/rest/stream?') && stream.includes('id=s1') && stream.includes('format=mp3') && stream.includes('maxBitRate=256'), 'stream URL asks for MP3');
 
