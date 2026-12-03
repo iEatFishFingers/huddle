@@ -4,7 +4,9 @@ import { requireOptionalNativeModule } from 'expo';
 import { NativeModules, Platform, TurboModuleRegistry } from 'react-native';
 
 export const LISTEN_TOGETHER_UNAVAILABLE =
-  'Listen together needs the Huddle development build. Everything else works here in Expo Go.';
+  Platform.OS === 'web'
+    ? 'Listen together needs the Huddle app on your phone. Everything else works here in the browser.'
+    : 'Listen together needs the Huddle development build. Everything else works here in Expo Go.';
 
 let cached: boolean | undefined;
 

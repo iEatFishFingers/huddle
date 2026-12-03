@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { router } from 'expo-router';
 import { SessionScreen } from '../components/SessionScreen';
+import { player } from '../player/store';
 import { sessionStore } from '../session/store';
 
 export default function SessionRoute() {
@@ -9,8 +10,10 @@ export default function SessionRoute() {
   const [name] = useState(() => sessionStore.effectiveName());
 
   useEffect(() => {
+    // the session plays its own audio: stop the main player and release the lock screen
+    player.yieldToSession();
     if (!active) {
-      router.replace('/');
+      router.replace('/together');
       return;
     }
     // Leaving by any route (Leave button, OS back) ends the session; useSession disconnects on unmount.
@@ -18,5 +21,5 @@ export default function SessionRoute() {
   }, [active]);
 
   if (!active) return null;
-  return <SessionScreen active={active} name={name} onLeave={() => router.replace('/')} />;
+  return <SessionScreen active={active} name={name} onLeave={() => router.replace('/together')} />;
 }

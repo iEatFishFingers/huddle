@@ -175,7 +175,7 @@ export function cycleRepeat(q: QueueState): QueueState {
 type Entry = { item: QueueItem; index: number };
 
 /** What the queue screen shows: "Next in queue" (user-added) and "Next from <context>". */
-export function queueSections(q: QueueState): { nextInQueue: Entry[]; nextFrom: Entry[] } {
+export function queueSections(q: Pick<QueueState, 'items' | 'index'>): { nextInQueue: Entry[]; nextFrom: Entry[] } {
   const nextInQueue: Entry[] = [];
   const nextFrom: Entry[] = [];
   for (let index = q.index + 1; index < q.items.length; index++) {
