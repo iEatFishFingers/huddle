@@ -34,6 +34,9 @@ export default function RootLayout() {
         <Stack.Screen name="queue" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="downloads" />
+        <Stack.Screen name="spotify-sync" />
+        <Stack.Screen name="spotify-callback" />
+        <Stack.Screen name="spotify-missing" />
         <Stack.Screen name="together" />
         {/* Leaving goes through a confirm, so no swipe-back out of a live session. */}
         <Stack.Screen name="session" options={{ gestureEnabled: false }} />
