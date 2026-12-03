@@ -25,6 +25,9 @@ Built with Expo (SDK 58) and React Native. Runs on iOS, Android and the web, and
 - **Tight sync.** Every phone syncs its clock with the host and corrects drift continuously. Small drift is corrected by a slight, pitch-corrected speed change; large gaps by a single seek.
 - **Streaming.** Playback starts once a few seconds are buffered, instead of after downloading the whole file.
 
+### Spotify playlist sync
+A small service, `huddle-sync`, runs in Docker on your NAS and copies each person's Spotify playlists into their own Navidrome account, matching songs against the shared library and checking again every hour. Songs that aren't in the library are listed as missing. In the app it's under **Settings → Spotify sync**. Setup (Spotify developer app, NAS install, linking each person) is in [docs/Spotify Sync.md](docs/Spotify%20Sync.md); running and configuring the service is in [sync-service/README.md](sync-service/README.md).
+
 ## Documentation
 
 Detailed docs live in [`docs/`](docs/Home.md): one note per topic, linked together with `[[wikilinks]]`. Open the folder as an [Obsidian](https://obsidian.md) vault to browse it as a linked graph, or start at [docs/Home.md](docs/Home.md) on GitHub. [Project History](docs/Project%20History.md) records how the app got here, and [Open Items](docs/Open%20Items.md) lists what's left.

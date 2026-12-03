@@ -93,3 +93,45 @@ See [[Playback and Drift Correction#The iOS dropout lesson]].
 **Why:** the server is self-hosted, so the library already is yours. Spotify's "save to library" step exists because its catalogue is everyone's; here it would just be a chore.
 
 **Consequences:** downloads are a separate, optional layer for offline listening, shown in Downloads and marked on songs. Likes are stars on the server, shared with other Navidrome clients.
+
+## A small sync service on the NAS
+**Decision:** Spotify playlist sync is done by `huddle-sync` (`sync-service/`), a small Node service in Docker on the NAS, not inside the app. See [[Spotify Sync]].
+**Why:**
+- Syncing has to run every hour while phones are asleep. An app can't.
+- One place holds the Spotify tokens, instead of one copy per phone.
+- It reuses the app's pure-TypeScript Subsonic client and the shared API contract (`src/library/subsonic.ts`, `src/sync/api.ts`), so there is one definition of both.
+
+**Consequences:** the family NAS now runs one more container, and the app needs the sync server address. The app still works fully without it.
+
+## Navidrome is the identity
+**Decision:** the app sends the signed-in user's existing Navidrome token and salt, and the service checks them with Navidrome's `ping` and acts as that user. There are no separate accounts.
+**Why:** everyone already has a Navidrome login, and a second set of accounts would be one more thing to forget. The password is never sent.
+
+**Consequences:** the token works like a password for Navidrome, so the service stores it encrypted. Changing a Navidrome password means signing in to Huddle again.
+
+## PKCE in the app, token swap in the service
+**Decision:** linking uses PKCE: the app makes a one-time code and opens Spotify with `Linking.openURL`; the return lands on an Expo Router route (`spotify-callback`), or the user pastes the address ("paste the link" mode). The service swaps the code for tokens. No client secret exists anywhere.
+**Why:**
+- `expo-auth-session` and `expo-web-browser` aren't in the existing development build, so using them would need a new build. `Linking.openURL` and a route need nothing new.
+- Spotify only accepts HTTPS return addresses or `http://127.0.0.1:PORT`. Custom schemes like `huddle://` aren't documented and the dashboard may reject them, so relying on one alone is risky.
+- Pasting the link works on every device with no extra setup, so it is the fallback that always works.
+
+**Consequences:** the app picks automatically between coming straight back and paste mode. When HTTPS arrives (a Cloudflare Tunnel is planned), add that address to the dashboard and `SPOTIFY_REDIRECT_URIS`. See [[Spotify Sync#Linking on each platform]].
+
+## A JSON file with encrypted secrets, not SQLite
+**Decision:** the service keeps everything in one JSON file, with the tokens encrypted by AES-256-GCM using `SYNC_SECRET`.
+**Why:** at most five users, so a database is overkill. `node:sqlite` isn't stable on Node 22, and a file needs zero dependencies.
+
+**Consequences:** back up the data folder and keep the secret. Losing the secret means everyone links Spotify again. A damaged file stops the service from starting rather than being overwritten.
+
+## Strict matching
+**Decision:** a Spotify song only matches a library song when it is sure (80% confidence or more); otherwise it is reported as missing.
+**Why:** a wrong song in a playlist is worse than a missing one. A missing song is a clear to-do; a wrong one is a quiet surprise.
+
+**Consequences:** some real matches show as missing, usually because of tags or a different version. See [[Spotify Sync#How songs are matched]].
+
+## Re-match everything every run
+**Decision:** every sync matches the whole playlist again, instead of remembering earlier matches.
+**Why:** it is simple, and it fills gaps by itself when songs are added to the library.
+
+**Consequences:** each sync reads the whole library, in pages of 500. Fine at family scale.
