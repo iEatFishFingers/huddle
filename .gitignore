@@ -41,7 +41,7 @@ yarn-error.*
 /android
 
 # local test audio (never commit)
-music/
+/music/
 
 # compiled unit tests (npm test)
 .test-build/
