@@ -1,0 +1,17 @@
+# Used automatically with sync-service/Dockerfile (BuildKit). The build context is the repo root, so keep
+# everything out except what the image needs.
+*
+!sync-service
+!src/library/subsonic.ts
+!src/library/md5.ts
+!src/sync/api.ts
+
+# ...and trim inside what was let back in.
+sync-service/node_modules
+sync-service/dist
+sync-service/.env
+sync-service/.env.*
+sync-service/*.md
+sync-service/compose.yaml
+**/.git
+**/.DS_Store

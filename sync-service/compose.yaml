@@ -1,0 +1,39 @@
+# Example for UGOS Pro (Docker > Projects > Create) or plain `docker compose up -d`.
+# Copy this file somewhere on the NAS and fill in the three values marked CHANGE ME.
+services:
+  huddle-sync:
+    image: ghcr.io/ieatfishfingers/huddle-sync:latest
+    container_name: huddle-sync
+    restart: unless-stopped
+    ports:
+      - "4534:4534"
+    volumes:
+      # Where Huddle sync keeps its data (linked accounts, followed playlists). Back this folder up.
+      # The container runs as uid 1000 (the "node" user), so make the folder writable by it first:
+      #   mkdir -p /volume1/docker/huddle-sync && chown 1000:1000 /volume1/docker/huddle-sync
+      # (Or add `user: "<uid>:<gid>"` below to run as whoever owns the folder.)
+      - /volume1/docker/huddle-sync:/data
+    environment:
+      # CHANGE ME: a long random string, at least 32 characters. Make one with: openssl rand -base64 32
+      # It locks the saved logins. Keep it safe: if it's lost, everyone has to link Spotify again.
+      SYNC_SECRET: "paste-your-random-secret-here"
+
+      # CHANGE ME: the "Client ID" of your app in the Spotify developer dashboard.
+      # Leave it empty until you have one: the service still starts, and CSV import works.
+      SPOTIFY_CLIENT_ID: ""
+
+      # Where the sync service can reach Navidrome, FROM INSIDE THIS CONTAINER.
+      #  - Easiest: the NAS's LAN address, as below.
+      #  - If Navidrome runs in this same compose file, use its service name, e.g. http://navidrome:4533
+      #  - "localhost" would mean this container itself, so it won't work.
+      #  - http://host.docker.internal:4533 only works with Docker Desktop, or on Linux if you also add:
+      #      extra_hosts:
+      #        - "host.docker.internal:host-gateway"
+      NAVIDROME_URL: "http://192.168.1.126:4533"
+
+      # Minutes between automatic syncs (minimum 15).
+      SYNC_INTERVAL: "60"
+
+      # Optional. Comma-separated sign-in return addresses; each must also be added in the Spotify dashboard.
+      # The default covers the Huddle app and its web version on 127.0.0.1:8081.
+      # SPOTIFY_REDIRECT_URIS: "http://127.0.0.1:8081/spotify-callback,huddle://spotify-callback"
