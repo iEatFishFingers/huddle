@@ -1,15 +1,26 @@
 # Huddle
 
-Listen to music together, in sync, on up to four phones in the same room. One phone hosts a session; friends nearby find it over Bluetooth and join with a tap. Everyone shares one queue, anyone can add songs, and anyone can play, pause, skip or seek.
+A music player for your own [Navidrome](https://www.navidrome.org) server, with **listen together** built in. Browse and search your library, queue songs, like them, build playlists, download for offline, and keep playing with the screen off. When friends are in the room, up to four phones can play the same music in sync: one phone hosts, the others find it over Bluetooth and join with a tap.
 
-Built with Expo (SDK 58) and React Native. Runs on iOS and Android, and works between the two.
+Built with Expo (SDK 58) and React Native. Runs on iOS, Android and the web, and in Expo Go.
 
 ## Features
 
+### Music player
+- **Home, Search and Your Library.** Quick picks and shelves on Home, search across artists, albums and songs, and your whole server library (playlists, artists, albums, liked songs) in one tab.
+- **Mini player and Now Playing.** A mini player sits above the tab bar. Tap it for the full player with seek bar, shuffle, repeat and like.
+- **A real queue.** Play next, add to queue, reorder, remove, shuffle and repeat, with Spotify-style rules: songs you add play before the rest of the album or playlist.
+- **Likes and playlists.** Hearts are Navidrome stars, shared with your other clients. Create playlists, and add or remove songs from any track's menu.
+- **Downloads.** Save songs, albums or playlists on the phone and play them offline. See [docs/Navidrome Library.md](docs/Navidrome%20Library.md).
+- **Lock screen and background.** Keeps playing with the screen off, with lock-screen, Bluetooth and CarPlay controls. See [docs/Player.md](docs/Player.md).
+- **Scrobbling.** Navidrome shows what you're playing and counts your plays.
+- **Picks up where you left off.** The queue and position are saved and come back paused.
+- **Web and Expo Go.** The player and library run in the browser and in Expo Go. Downloads are phone-only, and listen together needs the development build. See [docs/Expo Go and Web.md](docs/Expo%20Go%20and%20Web.md).
+
+### Listen together
 - **Nearby sessions.** The host advertises its session over Bluetooth LE. Joiners see it in a list and tap to join, with no IP addresses to type. Joining by address is still there as a fallback.
 - **Shared queue.** Up next, played history, tap to play now, reorder, remove, and auto-advance at the end of a track. The queue shows who added each song.
-- **Anyone can add songs.** Songs you pick are uploaded to the host, which streams them to everyone.
-- **Offline music library.** Sign in to a [Navidrome](https://www.navidrome.org) server, download albums, playlists or single songs, and share them in a session later with no internet. See [docs/Navidrome Library.md](docs/Navidrome%20Library.md).
+- **Anyone can add songs.** Songs you pick are uploaded to the host, which streams them to everyone, or come from your downloaded library.
 - **Anyone controls playback.** Play, pause, next, previous, and a draggable seek bar. Pressing play while someone is still buffering waits until they're ready, for up to 8 seconds.
 - **Tight sync.** Every phone syncs its clock with the host and corrects drift continuously. Small drift is corrected by a slight, pitch-corrected speed change; large gaps by a single seek.
 - **Streaming.** Playback starts once a few seconds are buffered, instead of after downloading the whole file.
@@ -41,15 +52,25 @@ HostCore  queue · members · playback state (single source of truth)
 
 ## Getting started
 
-Requirements: Node 20+, an [Expo account](https://expo.dev), and physical phones. Bluetooth and the embedded server don't work in simulators or in Expo Go.
+Requirements: Node 20+ and a [Navidrome](https://www.navidrome.org) server you can reach from your phone (on your Wi-Fi, or over something like Tailscale).
 
 ```bash
 npm install
 ```
 
-### 1. Install a development build on each phone (once)
+### Run it
 
-Huddle uses native modules (Bluetooth, TCP sockets), so it needs a development build rather than Expo Go. Builds run in the cloud with EAS, so no Xcode or Android Studio is required.
+```bash
+npx expo start
+```
+
+Scan the QR code with Expo Go, or open the Huddle development build and connect to the dev server. Press `w` for the web version. Then enter your server address (for example `192.168.1.126:4533`, or a Tailscale `100.x` address), your username and your password. Huddle adds `http://` for local addresses and `https://` for domains.
+
+Expo Go runs everything except listen together. For that you need a development build on each phone, below. Bluetooth and the embedded server don't work in simulators or in Expo Go.
+
+### Listen together: install a development build on each phone (once)
+
+Listen together uses native modules (Bluetooth, TCP sockets), so it needs a development build rather than Expo Go. You'll need an [Expo account](https://expo.dev) and physical phones. Builds run in the cloud with EAS, so no Xcode or Android Studio is required.
 
 ```bash
 npx eas-cli@latest login
@@ -61,7 +82,7 @@ For iOS, register the iPhone first with `npx eas-cli@latest device:create`, and 
 
 You only need to rebuild when native code changes: a new native library, or a change to `app.json`, permissions or icons. Everything else reloads live.
 
-### 2. Run the dev server
+### Run the dev server for the build
 
 ```bash
 npx expo start --dev-client
@@ -69,24 +90,31 @@ npx expo start --dev-client
 
 Open Huddle on each phone and connect to the dev server. If the in-app QR scanner gives you trouble, tap **Enter URL manually** and enter `http://<your computer's LAN IP>:8081`. The phones and the computer must be on the same Wi-Fi network.
 
-### 3. Try it
+### Try listen together
 
 1. On one phone, enter your name, tap **Host a session**, and keep the app in the foreground. iOS stops Bluetooth advertising when the app is in the background.
 2. On another phone, the session appears under **Nearby sessions**. Tap it to join. Allow Bluetooth ("Nearby devices" on Android) when asked.
 3. Add songs from either phone and press play.
 
-To try the offline library: on the home screen tap **Music library**, connect to a Navidrome server, download an album, then in a session tap **Add songs** and pick from **your library**.
+To use downloaded songs: download an album from its page, then in a session tap **Add songs** and pick from **your library**. Listen together is reached from Home, Now Playing and Settings.
 
 ## Project layout
 
 ```
 src/
-  app/            Expo Router routes: index (find/host), session, library, collection/[kind]/[id], _layout
-  components/     Screens and UI pieces (SeekBar, QueueRow, SessionCard, Toast, …)
-    library/      Music library, album/playlist screens, the Add songs sheet
-  ui/             Theme, icons, shared hooks
+  app/            Expo Router routes: (tabs) Home, Search, Your Library + shared detail screens,
+                  now-playing, queue, settings, downloads, together, session
+  components/     UI pieces (SeekBar, BottomSheet, StateView, Toast, …)
+    screens/      Screen components behind the routes
+    music/        Cards, shelves, track rows, collection headers
+    player/       Mini player
+    menu/         Track menu and add-to-playlist sheets
+    library/      Covers, song rows, the Add songs sheet
+  ui/             Theme, Ionicons wrapper, toast, shared hooks
+  player/         Queue (pure), playback engine (AudioPlaylist), scrobbling, persistence
   session/        Active-session store (name, transport)
-  library/        Navidrome (Subsonic) client and the offline library store
+  library/        Navidrome (Subsonic) client, library store, likes, persistence, MD5
+  together/       Is listen together available here? (Expo Go and web: no)
   discovery/      Bluetooth LE advertise/scan (expo-ble-kit)
   server/         Embedded HTTP + WebSocket server on the host
   transport/      Loopback (host) and WebSocket (joiner) transports
@@ -103,7 +131,7 @@ src/
 npm run check           # typecheck + lint + unit tests (run before committing)
 npm run typecheck       # tsc --noEmit
 npm run lint            # ESLint (eslint-config-expo)
-npm test                # unit tests: HostCore (queue, readiness, seeking) and the Subsonic client
+npm test                # unit tests: HostCore, the Subsonic client, MD5 and the player queue
 npx expo-doctor         # dependency / config health check
 ```
 

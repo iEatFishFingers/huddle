@@ -2,7 +2,24 @@
 
 Back to [[Home]].
 
-Huddle has no cloud backend. One phone becomes the **host**: it runs a small server inside the app ([[Host Server]]) and holds the authoritative session state ([[HostCore]]). Other phones are **joiners** ([[Glossary#Peer|peers]]): they find the host over Bluetooth ([[Discovery]]), then talk to it over Wi-Fi.
+Huddle is two things in one app: a **music player** for your own Navidrome server, and **listen together**, where phones play in sync. The player has no backend of its own, only your server. Listen together has no backend either: one phone becomes the host.
+
+## Layers of the music player
+```
+src/app/         routes: tabs (Home, Search, Your Library) + shared stack, modals
+src/components/  screens/, music/ (cards, rows, headers), menu/ (track sheet), BottomSheet, StateView
+src/ui/          theme, Icon (Ionicons), toast, trackMenu, small hooks
+src/player/      queue (pure) -> engine (native AudioPlaylist) -> store (React)
+src/library/     Subsonic client, library store (sign-in, downloads), likes, persist
+src/together/    support.ts: is listen together available here?
+```
+- **UI** screens read the player and library through hooks (`usePlayer`, `useLibrary`, `useIsLiked`) and call `player.*`. They never touch `expo-audio` or `fetch`.
+- **[[Player]]** keeps a JS queue as the source of truth and drives one native `AudioPlaylist` as a sliding window.
+- **[[Navidrome Library]]** is the only code that talks to the server, and the only place that knows what's downloaded.
+- Route tree and screens: [[UI and Navigation]]. What runs where: [[Expo Go and Web]].
+
+## Listen together
+One phone becomes the **host**: it runs a small server inside the app ([[Host Server]]) and holds the authoritative session state ([[HostCore]]). Other phones are **joiners** ([[Glossary#Peer|peers]]): they find the host over Bluetooth ([[Discovery]]), then talk to it over Wi-Fi.
 
 ```
 Host phone                                  Joining phone
@@ -28,7 +45,9 @@ HostCore  queue · members · playback state
 | [[Playback and Drift Correction]] | `src/useSession.ts` | The audio player, streaming, staying in sync |
 | [[Uploads]] | `PeerServer` + `WebSocketTransport` | Joiners adding songs |
 | [[UI and Navigation]] | `src/app/`, `src/components/` | Expo Router screens |
-| [[Navidrome Library]] | `src/library/`, `src/components/library/` | Downloads songs from Navidrome so they can be shared offline |
+| [[Player]] | `src/player/` | Queue, playback engine, lock screen, scrobbling |
+| [[Navidrome Library]] | `src/library/` | Server client, likes, playlists, downloads |
+| [[Expo Go and Web]] | `src/together/support.ts`, `src/library/persist*.ts` | What works where |
 
 ## Key ideas
 1. **One source of truth.** Every change (play, seek, queue edits) goes to [[HostCore]], which validates it and broadcasts the new state. Phones never change shared state locally.
@@ -36,9 +55,10 @@ HostCore  queue · members · playback state
 3. **The host is a peer too.** The host's own UI uses a [[SyncClient]] over a loopback [[Transports|transport]], so it follows exactly the same code path as a joiner.
 4. **Bluetooth finds, Wi-Fi carries.** Bluetooth LE is too slow for audio between iPhone and Android, so it's only used for [[Discovery]]. See [[Decisions#Bluetooth for discovery only]].
 5. **Stream, don't download.** Joiners stream from the host's `/audio` endpoint with a buffer. See [[Decisions#Stream with a buffer]].
-6. **Bring your own music.** Streaming-service downloads can't be shared, so songs come from files or from the [[Navidrome Library]], downloaded ahead of time. A session never needs the internet. See [[Decisions#Offline library from Navidrome]].
+6. **Your server is the library.** Everything in the music player comes from your Navidrome server, and the player works without listen together. See [[Decisions#Your Library shows the whole server library]].
+7. **Bring your own music.** Streaming-service downloads can't be shared, so songs come from files or from the [[Navidrome Library]], downloaded ahead of time. A session never needs the internet. See [[Decisions#Offline library from Navidrome]].
 
-## A song's journey
+## A song's journey in a listen-together session
 1. Someone taps *Add songs* and picks from their offline [[Navidrome Library]] or their files. On the host that's a local file; on a joiner it's an [[Uploads|upload]] to the host.
 2. [[HostCore]] adds it to the library and the end of the [[Queue]]. If nothing was selected, it becomes the current track, paused.
 3. Every phone loads the track (the host from its own file, joiners streamed over HTTP) and reports `ready`.
