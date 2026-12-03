@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { filterSongs, formatBytes, library, useLibrary } from '../../library/store';
 import type { Album, AlbumListType, Playlist } from '../../library/subsonic';
@@ -8,6 +8,7 @@ import { colors, MAX_CONTENT_WIDTH, radius, space } from '../../ui/theme';
 import { Banner } from '../Banner';
 import { Button, IconButton } from '../Button';
 import { ProgressBar } from '../ProgressBar';
+import { RemoteState } from '../StateView';
 import { TextField } from '../TextField';
 import { DownloadButton } from './DownloadButton';
 import { ScreenHeader } from './ScreenHeader';
@@ -358,17 +359,6 @@ function PlaylistRow({ playlist, onPress }: { playlist: Playlist; onPress: () =>
       onPress={onPress}
       right={<Icon name="chevron-right" size={16} color={colors.textMuted} />}
     />
-  );
-}
-
-export function RemoteState({ error, loading, onRetry }: { error?: string; loading: boolean; onRetry: () => void }) {
-  if (loading) return <ActivityIndicator color={colors.accent} style={{ marginVertical: space.lg }} />;
-  if (!error) return null;
-  return (
-    <View style={styles.section}>
-      <Banner text={error} tone="warn" />
-      <Button label="Try again" variant="secondary" onPress={onRetry} />
-    </View>
   );
 }
 
