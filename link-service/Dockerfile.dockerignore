@@ -1,0 +1,9 @@
+*
+!link-service
+!src/library/subsonic.ts
+!src/library/md5.ts
+!src/sync/api.ts
+!src/add/api.ts
+link-service/node_modules
+link-service/dist
+**/.git

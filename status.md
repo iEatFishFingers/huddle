@@ -50,7 +50,7 @@ The push starts the first build. Then make the package public in GitHub → Pack
 
 - **Spotify only shares playlists you own or collaborate on.** Followed playlists (Discover Weekly, a friend's) can't be read; copy them into your own playlist in Spotify first.
 - **5 Spotify users per developer app.** Anyone beyond that uses CSV import (export from Exportify) as a one-off.
-- **Missing songs stay missing until the files are added** to `/volume1/music`. The sync never downloads music from anywhere.
+- **Missing songs stay missing until the files are added** to `/volume1/music`. The sync never downloads music from anywhere. (Separately, **Add from link** saves one song at a time: see [link-service/README.md](link-service/README.md). Built on `feature/add-from-link`, not yet deployed or tried on a phone.)
 - **Edits to a synced playlist in Navidrome are overwritten** at the next sync.
 
 ## Branches
