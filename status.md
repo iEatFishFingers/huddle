@@ -12,18 +12,20 @@ Huddle is a Spotify-style music app for a family's own music, streaming from a s
 | **Navidrome** on the UGREEN NAS (Docker, UGOS Pro) | ✅ Running, v0.65.0. Music in `/volume1/music`, data in `/volume1/docker/navidrome`. LAN `http://192.168.1.126:4533` |
 | **Tailscale** on the NAS (Docker) | ✅ Running. Phone reaches Navidrome from anywhere at the NAS's `100.x` address (see the Tailscale app) |
 | **Spotify-style player** (`feature/spotify-player`) | ✅ Merged to `main` (PR #1). Typecheck, lint and tests clean. **Never run on a phone yet** |
-| **Spotify playlist sync** (`feature/spotify-sync`) | ⏳ Built and tested against fakes (app suites + 157 service tests). **Not on GitHub yet**, see blocker below |
+| **Spotify playlist sync** (`feature/spotify-sync`) | ✅ Merged to `main`. Tested against fakes only (app suites + 157 service tests). Its Docker auto-build is parked, see below |
 | **Web app** | Same codebase (`npx expo start`, press `w`). Not hosted anywhere yet |
 
-## Blocker
+## Blocker: switch on the sync service's Docker build
 
-**`feature/spotify-sync` can't be pushed.** It adds a GitHub Actions workflow (`.github/workflows/huddle-sync.yml`, which builds the sync service's Docker image), and the GitHub CLI login lacks the `workflow` scope. Fix, once:
+The GitHub Actions workflow that builds `ghcr.io/ieatfishfingers/huddle-sync` is parked at `sync-service/ci/huddle-sync.yml`, because the GitHub login on the laptop lacks the `workflow` scope and GitHub refuses workflow files without it. On a machine whose login has it:
 
 ```
-gh auth refresh -h github.com -s workflow
+gh auth refresh -h github.com -s workflow        # once, if needed
+git mv sync-service/ci/huddle-sync.yml .github/workflows/huddle-sync.yml
+git commit -m "Enable the huddle-sync image build" && git push
 ```
 
-Then push the branch, open a PR into `main`, and merge. Merging builds `ghcr.io/ieatfishfingers/huddle-sync:latest`; make that package public in GitHub → Packages so the NAS can pull it.
+The push starts the first build. Then make the package public in GitHub → Packages so the NAS can pull it.
 
 ## Next session, in order
 
@@ -32,9 +34,9 @@ Then push the branch, open a PR into `main`, and merge. Merging builds `ghcr.io/
    - Songs auto-advance; editing the queue never restarts the current song.
    - Quit and reopen: the queue comes back where it was.
    - Listen together shows the "needs the development build" message in Expo Go.
-2. **Unblock and merge Spotify sync** (see Blocker).
+2. **Switch on the sync service's Docker build** (see Blocker).
 3. **Create the Spotify developer app** (owner needs Spotify Premium): redirect URIs `http://127.0.0.1:8081/spotify-callback` and `huddle://spotify-callback` (skip the second if refused), tick Web API, copy the Client ID, add family emails under User Management (5 users total).
-4. **Deploy huddle-sync on the NAS.** Steps in `docs/Spotify Sync.md` (arrives on `main` with the sync merge): data folder `/volume1/docker/huddle-sync` (owned by uid 1000), a `SYNC_SECRET` from `openssl rand -base64 32`, the UGOS Docker project, then `http://192.168.1.126:4534/api/health`.
+4. **Deploy huddle-sync on the NAS.** Steps in [docs/Spotify Sync.md](docs/Spotify%20Sync.md#setup-step-by-step): data folder `/volume1/docker/huddle-sync` (owned by uid 1000), a `SYNC_SECRET` from `openssl rand -base64 32`, the UGOS Docker project, then `http://192.168.1.126:4534/api/health`.
 5. **First real sync** with one account: link Spotify in Settings → Spotify sync, switch on one playlist, review what's matched and what's missing.
 
 ## After that
@@ -55,7 +57,5 @@ Then push the branch, open a PR into `main`, and merge. Merging builds `ghcr.io/
 
 | Branch | State |
 | --- | --- |
-| `main` | Player merged (PR #1) |
-| `feature/spotify-sync` | Local only, ready to push and PR (contains the player branch) |
-| `feature/spotify-player` | Merged; can be deleted |
-| `backup/local-main-merges` | Local only. A pre-PR local merge of both branches, kept just in case; delete once sync is merged |
+| `main` | Everything: player (PR #1) and Spotify sync |
+| `feature/spotify-player`, `feature/spotify-sync`, `feature/navidrome-library` | Merged into `main`; kept on GitHub for reference, safe to delete |
