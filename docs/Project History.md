@@ -15,6 +15,7 @@ What has been built so far, in order, with the reasons and the problems we hit a
 | 2026-11-03 | Merged to `main`, README and docs | `21ba20a`, `bac3cfc`, `d6a7768` |
 | 2026-11-03 | Bug fixes and codebase review | `4970651` → `c807541` |
 | 2026-11-04 | Navidrome offline library | branch `feature/navidrome-library` |
+| 2026-12 | Music player: Spotify-style app for your own library | branch `feature/spotify-player` |
 
 ---
 
@@ -156,6 +157,26 @@ No new native modules, so no new build is needed.
 
 **Still open for the mission:** on a plane there's no Wi-Fi network for the phones to share. See [[Open Items#Ideas]].
 
+## 10. A music player for your own library
+Branch: `feature/spotify-player`
+
+**The shift:** the Navidrome library turned out to be the most useful part. Huddle became a Spotify-style player for your own server, and listen together became one feature inside it. See [[Home]].
+
+**What was built:**
+- **Client and library:** the [[Navidrome Library]] client grew search, artists, genres, likes, playlists, scrobbling and abortable calls. Likes are optimistic, with rollback and a toast. `playbackUrl` plays the original file when every phone can decode it.
+- **Player engine** ([[Player]]): a Spotify-style queue (play next, add to queue, shuffle, repeat) in pure, tested TypeScript, and a native `AudioPlaylist` driven as a sliding window. Lock screen, background play, scrobbling, a stall watchdog, and a queue that survives restarts.
+- **UI** ([[UI and Navigation]]): Home, Search and Your Library tabs with a shared stack, a mini player, Now Playing and queue modals, a track menu sheet, settings, downloads and a connect screen. Ionicons and gradient headers.
+- **Expo Go and web** ([[Expo Go and Web]]): the player runs in Expo Go and in the browser. Listen together sits behind a native-module check. MD5 became pure TypeScript.
+
+**How it was built:** as before, the contract came first (signatures for the client, store, queue and player, and the route layout), then developers worked in parallel on separate files: client and library, player engine, UI kit, shell and tabs, detail screens, and docs. `npm test` now also runs the MD5 and queue tests.
+
+**Problems and lessons:**
+- **The iOS playlist restart.** `AudioPlaylist.insert()` and `remove()` at or before the current item rebuild the playlist and restart the song. That ruled out mirroring the queue, and led to the sliding window ([[Decisions#Sliding-window AudioPlaylist for playback]]).
+- **Expo Go crashes on a static import.** `react-native-tcp-socket` throws if its native module is missing, so it's only reached through a dynamic import ([[Expo Go and Web]]).
+- **No MD5 on the web.** WebCrypto doesn't have it ([[Decisions#Pure-TS MD5]]).
+
+**Still open:** the engine hasn't been tried on real phones yet. See [[Open Items#Needs testing on the phones]] and [[Open Items#Player limitations]].
+
 ---
 
 ## Lessons learned
@@ -164,6 +185,7 @@ No new native modules, so no new build is needed.
 - **Order matters on connect:** register first, then announce.
 - **"Reload" is not "rebuild".** A `Cannot find native module` error means the phone needs the newer build installed. See [[Development Setup#When to rebuild]].
 - **Bluetooth between iPhone and Android is BLE-only.** It's good for finding sessions, not for carrying audio.
-- **Agree the contract before parallel work.** Phase 0 is why four agents' branches merged with a single type fix.
+- **Agree the contract before parallel work.** Phase 0 is why four agents' branches merged with a single type fix. The music player work used the same approach.
+- **Know the native behaviour before designing around it.** The playlist restart on iOS shaped the whole player engine.
 
 What's still open is tracked in [[Open Items]].

@@ -7,10 +7,13 @@
 //   huddle-library/songs/<id>.mp3
 //   huddle-library/covers/<coverArt>.jpg
 import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { Directory, File, Paths } from 'expo-file-system';
 import { devLog } from '../log';
 import type { PickedFile } from '../transport/types';
+import { md5 } from './md5';
+import { readJson, removeJson, writeJson } from './persist';
 import {
   DOWNLOAD_MAX_BITRATE,
   normalizeServerUrl,
@@ -56,47 +59,33 @@ type State = {
 const CONCURRENCY = 2;
 const MIME = 'audio/mpeg';
 
-const root = new Directory(Paths.document, 'huddle-library');
-const songsDir = new Directory(root, 'songs');
-const coversDir = new Directory(root, 'covers');
-const serverFile = new File(root, 'server.json');
-const indexFile = new File(root, 'index.json');
+/** Downloads need real files, which the web build doesn't have. */
+export const downloadsSupported = Platform.OS !== 'web';
+
+let dirs: { songs: Directory; covers: Directory } | null = null;
+/** Created on first use so importing this module never touches expo-file-system on web. */
+function getDirs() {
+  if (!dirs) {
+    const root = new Directory(Paths.document, 'huddle-library');
+    dirs = { songs: new Directory(root, 'songs'), covers: new Directory(root, 'covers') };
+    for (const d of [root, dirs.songs, dirs.covers]) {
+      if (!d.exists) d.create({ intermediates: true, idempotent: true });
+    }
+  }
+  return dirs;
+}
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const safeName = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '_');
 
-function ensureDirs() {
-  for (const d of [root, songsDir, coversDir]) {
-    if (!d.exists) d.create({ intermediates: true, idempotent: true });
-  }
-}
-
-function readJson<T>(f: File): T | null {
-  try {
-    return f.exists ? (JSON.parse(f.textSync()) as T) : null;
-  } catch (e) {
-    console.warn(`[library] couldn't read ${f.name}: ${errText(e)}`);
-    return null;
-  }
-}
-
-function writeJson(f: File, value: unknown) {
-  try {
-    ensureDirs();
-    if (!f.exists) f.create();
-    f.writeSync(JSON.stringify(value));
-  } catch (e) {
-    console.warn(`[library] couldn't save ${f.name}: ${errText(e)}`);
-  }
-}
-
 function load(): State {
-  const server = readJson<ServerConfig>(serverFile);
-  const index = readJson<{ version: number; songs: LibrarySong[] }>(indexFile);
+  const server = readJson<ServerConfig>('server.json');
+  if (!downloadsSupported) return { server, songs: [], downloads: {} };
+  const index = readJson<{ version: number; songs: LibrarySong[] }>('index.json');
   // drop entries whose file has gone (e.g. restored from a backup without the songs)
   const songs = (index?.songs ?? []).filter((s) => {
     try {
-      return new File(songsDir, s.fileName).exists;
+      return new File(getDirs().songs, s.fileName).exists;
     } catch {
       return false;
     }
@@ -123,7 +112,7 @@ function setJob(id: string, job: DownloadJob | null) {
 }
 
 function saveIndex() {
-  writeJson(indexFile, { version: 1, songs: state.songs });
+  writeJson('index.json', { version: 1, songs: state.songs });
 }
 
 function subscribe(fn: () => void) {
@@ -159,7 +148,7 @@ async function checkAudio(file: File) {
 
 async function downloadCover(coverArt: string | undefined) {
   if (!coverArt || !client) return;
-  const dest = new File(coversDir, `${safeName(coverArt)}.jpg`);
+  const dest = new File(getDirs().covers, `${safeName(coverArt)}.jpg`);
   if (dest.exists) return;
   try {
     await File.downloadFileAsync(client.coverUrl(coverArt), dest, { idempotent: true });
@@ -176,7 +165,7 @@ async function run(song: Song) {
     setJob(song.id, { song, status: 'error', fraction: 0, error: 'Sign in to your music server first.' });
     return;
   }
-  ensureDirs();
+  const { songs: songsDir } = getDirs();
   const fileName = `${safeName(song.id)}.mp3`;
   const dest = new File(songsDir, fileName);
   const controller = new AbortController();
@@ -257,12 +246,12 @@ export const library = {
     if (!url) throw new SubsonicError("That doesn't look like a server address. Try something like music.example.com.");
     if (!username.trim()) throw new SubsonicError('Enter your username.');
     const salt = randomHex(8);
-    const token = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.MD5, password + salt);
+    const token = md5(password + salt);
     const config: ServerConfig = { url, username: username.trim(), token, salt };
     const c = new SubsonicClient(config);
     await c.ping();
     client = c;
-    writeJson(serverFile, config);
+    writeJson('server.json', config);
     set({ server: config });
   },
 
@@ -270,16 +259,15 @@ export const library = {
   signOut() {
     controllers.forEach((c) => c.abort());
     client = null;
-    try {
-      if (serverFile.exists) serverFile.delete();
-    } catch {}
+    removeJson('server.json');
     set({ server: null, downloads: {} });
   },
 
-  has: (id: string) => state.songs.some((s) => s.id === id),
+  has: (id: string) => downloadsSupported && state.songs.some((s) => s.id === id),
 
   /** Queue songs for download (already downloaded or queued ones are skipped). */
   download(songs: Song[]) {
+    if (!downloadsSupported) return;
     const downloads = { ...state.downloads };
     let added = 0;
     for (const song of songs) {
@@ -306,7 +294,7 @@ export const library = {
     const song = state.songs.find((s) => s.id === id);
     if (!song) return;
     try {
-      const f = new File(songsDir, song.fileName);
+      const f = new File(getDirs().songs, song.fileName);
       if (f.exists) f.delete();
     } catch (e) {
       console.warn(`[library] couldn't delete ${song.fileName}: ${errText(e)}`);
@@ -314,7 +302,7 @@ export const library = {
     const songs = state.songs.filter((s) => s.id !== id);
     if (song.coverArt && !songs.some((s) => s.coverArt === song.coverArt)) {
       try {
-        const c = new File(coversDir, `${safeName(song.coverArt)}.jpg`);
+        const c = new File(getDirs().covers, `${safeName(song.coverArt)}.jpg`);
         if (c.exists) c.delete();
       } catch {}
     }
@@ -324,9 +312,9 @@ export const library = {
 
   /** Local cover image for a downloaded song, if there is one. */
   coverUri(song: Pick<LibrarySong, 'coverArt'>): string | null {
-    if (!song.coverArt) return null;
+    if (!downloadsSupported || !song.coverArt) return null;
     try {
-      const f = new File(coversDir, `${safeName(song.coverArt)}.jpg`);
+      const f = new File(getDirs().covers, `${safeName(song.coverArt)}.jpg`);
       return f.exists ? f.uri : null;
     } catch {
       return null;
@@ -336,7 +324,7 @@ export const library = {
   /** A downloaded song in the shape the session's addFiles() takes. */
   toPickedFile(song: LibrarySong): PickedFile {
     return {
-      uri: new File(songsDir, song.fileName).uri,
+      uri: new File(getDirs().songs, song.fileName).uri,
       name: song.name,
       size: song.size,
       mimeType: MIME,

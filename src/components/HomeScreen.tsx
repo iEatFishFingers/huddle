@@ -11,13 +11,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NearbySession, useNearbySessions } from '../discovery';
-import { formatBytes, useLibrary } from '../library/store';
 import { HOST_PORT } from '../protocol';
 import { sessionStore, useSessionStore } from '../session/store';
 import { Icon } from '../ui/Icon';
 import { colors, MAX_CONTENT_WIDTH, radius, space } from '../ui/theme';
 import { Banner } from './Banner';
-import { Button } from './Button';
+import { Button, IconButton } from './Button';
 import { ScanningDot } from './ScanningDot';
 import { SessionCard } from './SessionCard';
 import { TextField } from './TextField';
@@ -25,7 +24,7 @@ import { TextField } from './TextField';
 type Props = {
   onHost: (sessionName: string) => void;
   onJoin: (host: string, port: number, sessionName: string) => void;
-  onOpenLibrary: () => void;
+  onBack: () => void;
 };
 
 /** "1.2.3.4" or "1.2.3.4:8787" → { host, port }, else null. */
@@ -37,12 +36,9 @@ function parseAddress(text: string): { host: string; port: number } | null {
   return { host: m[1], port };
 }
 
-export function HomeScreen({ onHost, onJoin, onOpenLibrary }: Props) {
+export function HomeScreen({ onHost, onJoin, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const displayName = useSessionStore((s) => s.displayName);
-  const librarySongs = useLibrary((s) => s.songs);
-  const libraryConnected = useLibrary((s) => !!s.server);
-  const libraryBytes = useMemo(() => librarySongs.reduce((a, s) => a + s.size, 0), [librarySongs]);
   const { sessions, scanning, error, rescan } = useNearbySessions();
   const [refreshing, setRefreshing] = useState(false);
   const [hostStep, setHostStep] = useState(false);
@@ -82,8 +78,15 @@ export function HomeScreen({ onHost, onJoin, onOpenLibrary }: Props) {
       >
         <View style={styles.inner}>
           <View style={styles.brand}>
-            <Text style={styles.title}>Huddle</Text>
-            <Text style={styles.subtitle}>Listen together, in sync, on up to 4 phones.</Text>
+            <View style={styles.titleRow}>
+              <IconButton label="Back" onPress={onBack}>
+                <Icon name="chevron-left" size={22} />
+              </IconButton>
+              <Text accessibilityRole="header" style={styles.title}>
+                Listen together
+              </Text>
+            </View>
+            <Text style={styles.subtitle}>In sync, on up to 4 phones.</Text>
           </View>
 
           <TextField
@@ -119,29 +122,6 @@ export function HomeScreen({ onHost, onJoin, onOpenLibrary }: Props) {
               </View>
             </View>
           )}
-
-          {/* Offline library */}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Music library"
-            onPress={onOpenLibrary}
-            style={({ pressed }) => [styles.libraryCard, pressed && styles.libraryPressed]}
-          >
-            <View style={styles.libraryIcon}>
-              <Icon name="download" size={18} color={colors.accent} />
-            </View>
-            <View style={styles.flex}>
-              <Text style={styles.libraryTitle}>Music library</Text>
-              <Text style={styles.libraryMeta} numberOfLines={2}>
-                {librarySongs.length
-                  ? `${librarySongs.length} song${librarySongs.length === 1 ? '' : 's'} on this phone · ${formatBytes(libraryBytes)} · works offline`
-                  : libraryConnected
-                    ? 'Download songs from your server to listen with no internet'
-                    : 'Connect Navidrome and download songs to listen with no internet'}
-              </Text>
-            </View>
-            <Icon name="chevron-right" size={16} color={colors.textMuted} />
-          </Pressable>
 
           {/* Nearby */}
           <View style={styles.section}>
@@ -209,6 +189,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.lg, flexGrow: 1 },
   inner: { width: '100%', maxWidth: MAX_CONTENT_WIDTH, alignSelf: 'center', gap: space.xl },
   brand: { gap: space.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: -space.sm },
   title: { color: colors.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.8 },
   subtitle: { color: colors.textDim, fontSize: 15 },
   sheet: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md },
@@ -234,17 +215,4 @@ const styles = StyleSheet.create({
   disclosureText: { color: colors.textDim, fontSize: 15, fontWeight: '600' },
   hint: { color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   addressRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  libraryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: space.md,
-    minHeight: 68,
-  },
-  libraryPressed: { backgroundColor: colors.surfacePressed },
-  libraryIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.surfaceHigh, alignItems: 'center', justifyContent: 'center' },
-  libraryTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  libraryMeta: { color: colors.textDim, fontSize: 13, marginTop: 2 },
 });

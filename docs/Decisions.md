@@ -38,11 +38,13 @@ See [[Playback and Drift Correction#The iOS dropout lesson]].
 **Why:** joiners don't need to run servers, there's one streaming path, and the host's library is the session's library. See [[Uploads]].
 
 ## Expo Router and development builds
-**Decision:** use Expo Router for screens, and EAS development builds instead of Expo Go.
-**Why:** the project's `AGENTS.md` requires Expo Router, and the native modules (BLE, TCP) rule out Expo Go. EAS cloud builds make it work from Windows. See [[Development Setup]].
+**Decision:** use Expo Router for screens, and EAS development builds for listen together.
+**Why:** the project's `AGENTS.md` requires Expo Router, and the native modules (BLE, TCP) rule out Expo Go for listen together. EAS cloud builds make it work from Windows. See [[Development Setup]].
+
+**Consequences:** the rest of the app, the music player, does run in Expo Go ([[Decisions#Listen together behind a native-module check so Expo Go works]]).
 
 ## Offline library from Navidrome
-**Decision:** songs for offline sessions come from a self-hosted Navidrome server, downloaded to the phone ahead of time. See [[Navidrome Library]].
+**Decision:** songs come from a self-hosted Navidrome server, streamed or downloaded to the phone ahead of time for offline sessions. See [[Navidrome Library]].
 **Why:**
 - The mission is listening together with no internet. Spotify and Apple Music downloads are encrypted and locked to their apps, so they can't be shared, and working around that would break their terms.
 - Navidrome speaks the open Subsonic API, so other Subsonic servers should work too.
@@ -52,3 +54,42 @@ See [[Playback and Drift Correction#The iOS dropout lesson]].
 - **MP3 at up to 256 kbps.** Plays everywhere, and keeps uploads to the host small.
 - **Token, not password.** Only `md5(password + salt)` and the salt are stored, in a plain JSON file. The token still works as a password for this server, so it should move to `expo-secure-store` at the next native build.
 - **No new native modules.** Everything uses `expo-file-system`, `expo-crypto` and React Native's `Image`, all already in the build, so it reloads live.
+
+## Sliding-window AudioPlaylist for playback
+**Decision:** the player drives one global `AudioPlaylist` as a sliding window over a JS queue: played history, the current song, and exactly one "next" item. The JS queue is the source of truth. See [[Player]].
+**Why:**
+- Only `AudioPlaylist` gets native lock-screen, Bluetooth and CarPlay Next and Previous. A plain `AudioPlayer` can't.
+- Mirroring the whole queue into the native playlist breaks queue edits: on iOS, `insert()` and `remove()` at or before the current item rebuild the playlist and **restart the current song**. Only appending, and removing items after the current one, are seamless on both platforms.
+- With one item after the current, "next" is always preloaded (gapless), and every edit only touches the tail.
+
+**Consequences:** native-initiated changes (auto-advance, lock-screen Next and Previous) must be mapped back to queue items by key. Native history is never trimmed, and lock-screen Previous has no history right after a jump. See [[Player#Known limitations]].
+
+## Ionicons instead of hand-drawn icons
+**Decision:** icons come from Ionicons through `@expo/vector-icons`, wrapped by `src/ui/Icon.tsx`.
+**Why:** the old icons were drawn with plain Views, which was fine for six glyphs. A music player needs dozens (home, search, heart, shuffle, repeat, queue, and more), and hand-drawing them looks rough. `@expo/vector-icons` is bundled with Expo Go, so it adds no native build.
+
+**Consequences:** the `Icon({ name, size, color })` API and old names stayed, so existing screens didn't change. Icons are decorative and hidden from screen readers; the button carries the label. `expo-font` is listed directly because `@expo/vector-icons` needs it as a peer (it was already part of `expo`, so the existing dev build has it).
+
+## CSS gradients, not expo-linear-gradient
+**Decision:** header tints use the `backgroundImage: 'linear-gradient(...)'` style.
+**Why:** React Native 0.88 draws CSS gradients itself, and so does the web. `expo-linear-gradient` is in Expo Go but not in the existing development build, so using it would have meant a new build.
+
+## Listen together behind a native-module check so Expo Go works
+**Decision:** `src/together/support.ts` checks that the `ExpoBleKit` and `TcpSockets` native modules exist before anything touches them, and `react-native-tcp-socket` is only reached through a dynamic import. See [[Expo Go and Web]].
+**Why:**
+- Importing `react-native-tcp-socket` where its native module is missing throws at startup, which would crash the whole app in Expo Go and on web.
+- The music player needs no custom native code. Gating only listen together lets people try Huddle in Expo Go in seconds, and keeps the web version possible.
+
+**Consequences:** a static import of `PeerServer` anywhere on the startup path breaks Expo Go. Where the modules are missing, listen together shows a friendly "needs the development build" message.
+
+## Pure-TS MD5
+**Decision:** Subsonic's token (`md5(password + salt)`) is computed by `src/library/md5.ts`, a small pure-TypeScript MD5.
+**Why:** `expo-crypto` on web uses WebCrypto, which has no MD5, so sign-in would fail in the browser. A pure implementation works the same everywhere and is checked against known vectors in `md5.test.ts`.
+
+**Consequences:** about 80 lines to maintain. MD5 is weak, but it is what the Subsonic API requires, and only the token is stored. `expo-crypto` still makes the random salt.
+
+## Your Library shows the whole server library
+**Decision:** the **Your Library** tab lists everything on the Navidrome server (playlists, artists, albums, liked songs), not only what you've saved or downloaded.
+**Why:** the server is self-hosted, so the library already is yours. Spotify's "save to library" step exists because its catalogue is everyone's; here it would just be a chore.
+
+**Consequences:** downloads are a separate, optional layer for offline listening, shown in Downloads and marked on songs. Likes are stars on the server, shared with other Navidrome clients.

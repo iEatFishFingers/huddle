@@ -70,7 +70,8 @@
             "neverForLocation": true
           }
         }
-      ]
+      ],
+      "expo-font"
     ],
     "extra": {
       "eas": {

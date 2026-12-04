@@ -3,7 +3,9 @@
 Back to [[Home]] · see also [[Testing]], [[Troubleshooting]]
 
 ## Why a development build
-Huddle uses native modules: Bluetooth (`expo-ble-kit`), raw TCP for the [[Host Server]] (`react-native-tcp-socket`), and navigation. **Expo Go can't run it**, so each phone needs a **development build** of Huddle.
+The music player and library run in **Expo Go** and on the web, with no build ([[Expo Go and Web]]). Only **listen together** uses native modules: Bluetooth (`expo-ble-kit`) and raw TCP for the [[Host Server]] (`react-native-tcp-socket`). Expo Go can't run those, so to host or join a session each phone needs a **development build** of Huddle.
+
+To just try the player: `npx expo start`, scan the QR code with Expo Go, and sign in to your Navidrome server.
 
 Builds run in the cloud with **EAS**, so no Xcode or Android Studio is needed. That's important here, because development is on Windows.
 

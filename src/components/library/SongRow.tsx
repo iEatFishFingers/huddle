@@ -12,10 +12,12 @@ type Props = {
   right?: ReactNode;
   onPress?: () => void;
   selected?: boolean;
+  /** Currently playing: title in accent green. */
+  active?: boolean;
   accessibilityLabel?: string;
 };
 
-export function SongRow({ title, subtitle, coverUri, leading, right, onPress, selected, accessibilityLabel }: Props) {
+export function SongRow({ title, subtitle, coverUri, leading, right, onPress, selected, active, accessibilityLabel }: Props) {
   return (
     <View style={[styles.row, selected && styles.selected]}>
       <Pressable
@@ -28,7 +30,7 @@ export function SongRow({ title, subtitle, coverUri, leading, right, onPress, se
       >
         {coverUri === false ? leading : <Cover uri={coverUri} label={title} size={44} />}
         <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, active && styles.titleActive]} numberOfLines={1}>
             {title}
           </Text>
           {!!subtitle && (
@@ -68,6 +70,7 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surfacePressed },
   text: { flex: 1, minWidth: 0 },
   title: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  titleActive: { color: colors.accent },
   meta: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
   mark: {
     width: 24,

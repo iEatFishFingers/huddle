@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { Animated, Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space } from '../ui/theme';
 
 const VISIBLE_MS = 2500;
 const FADE_MS = 180;
+// react-native-web has no native animation driver and warns when asked for one
+const NATIVE_DRIVER = Platform.OS !== 'web';
 
 /** Queue of transient messages; show one at a time. */
 export function useToastQueue() {
@@ -26,9 +28,9 @@ export function Toast({ toast, onHidden, bottomOffset = 0 }: { toast: { id: numb
     if (!toast) return;
     anim.setValue(0);
     const seq = Animated.sequence([
-      Animated.timing(anim, { toValue: 1, duration: FADE_MS, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 1, duration: FADE_MS, useNativeDriver: NATIVE_DRIVER }),
       Animated.delay(VISIBLE_MS),
-      Animated.timing(anim, { toValue: 0, duration: FADE_MS, useNativeDriver: true }),
+      Animated.timing(anim, { toValue: 0, duration: FADE_MS, useNativeDriver: NATIVE_DRIVER }),
     ]);
     seq.start(({ finished }) => finished && onHidden());
     return () => seq.stop();
