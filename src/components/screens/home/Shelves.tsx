@@ -6,6 +6,7 @@ import { Shelf } from '../../music/Shelf';
 import { coverUrl } from '../../music/media';
 import { openAlbum, openPlaylist } from '../nav';
 import type { HomeData } from './useHomeData';
+import { usePlaylistCover } from '../../../sync/covers';
 
 const LIKED_SHELF = 20;
 
@@ -27,6 +28,7 @@ function AlbumShelf({ title, albums, loading }: { title: string; albums: Album[]
 export function Shelves({ data }: { data: HomeData | undefined }) {
   const loading = !data;
   const liked = useLikedSongs();
+  const playlistCover = usePlaylistCover();
   return (
     <>
       <AlbumShelf title="Recently played" albums={data?.recent} loading={loading} />
@@ -39,7 +41,7 @@ export function Shelves({ data }: { data: HomeData | undefined }) {
           <MediaCard
             title={p.name}
             subtitle={p.songCount !== undefined ? `${p.songCount} songs` : undefined}
-            coverUri={coverUrl(p.coverArt)}
+            coverUri={playlistCover(p)}
             onPress={() => openPlaylist(p.id, p.name)}
           />
         )}

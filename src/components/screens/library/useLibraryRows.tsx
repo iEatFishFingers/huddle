@@ -5,6 +5,7 @@ import { trackMenu } from '../../../ui/trackMenu';
 import { IconButton } from '../../Button';
 import { Icon } from '../../../ui/Icon';
 import { colors } from '../../../ui/theme';
+import { usePlaylistCover } from '../../../sync/covers';
 import { useRemote } from '../../library/useRemote';
 import { coverUrl, fromLibrarySong } from '../../music/media';
 import { openAlbum, openArtist, openPlaylist } from '../nav';
@@ -28,6 +29,7 @@ export function useLibraryRows(tab: LibraryTab, sort: LibrarySort, albumCount: n
   );
   const artists = useRemote(tab === 'artists' ? 'artists' : null, () => library.client()!.artists());
   const downloaded = useLibrary((s) => s.songs);
+  const playlistCover = usePlaylistCover();
 
   const remote = tab === 'playlists' ? playlists : tab === 'albums' ? albums : tab === 'artists' ? artists : null;
   let rows: ReactElement[] = [];
@@ -41,7 +43,7 @@ export function useLibraryRows(tab: LibraryTab, sort: LibrarySort, albumCount: n
         key={p.id}
         title={p.name}
         subtitle={[p.songCount !== undefined ? `${p.songCount} songs` : '', p.owner ? `by ${p.owner}` : ''].filter(Boolean).join(' · ')}
-        coverUri={coverUrl(p.coverArt, 120)}
+        coverUri={playlistCover(p, 120)}
         onPress={() => openPlaylist(p.id, p.name)}
       />
     ));

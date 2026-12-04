@@ -13,6 +13,7 @@ import { EmptyState } from '../../StateView';
 import { coverUrl } from '../../music/media';
 import { openAlbum, openArtist, openPlaylist } from '../nav';
 import { pickTop, TopResultCard } from './TopResult';
+import { usePlaylistCover } from '../../../sync/covers';
 
 const SONGS_SHOWN = 6;
 
@@ -20,6 +21,7 @@ type Props = { query: string; data: SearchResult; playlists: Playlist[] };
 
 export function SearchResults({ query, data, playlists }: Props) {
   const current = useCurrentSong();
+  const playlistCover = usePlaylistCover();
   const [showAll, setShowAll] = useState(false);
   const matchingPlaylists = playlists.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
   const context = { kind: 'search', name: `“${query}”` } as const;
@@ -76,7 +78,7 @@ export function SearchResults({ query, data, playlists }: Props) {
         title="Playlists"
         data={matchingPlaylists}
         keyExtractor={(p) => p.id}
-        renderItem={(p) => <MediaCard title={p.name} coverUri={coverUrl(p.coverArt)} onPress={() => openPlaylist(p.id, p.name)} />}
+        renderItem={(p) => <MediaCard title={p.name} coverUri={playlistCover(p)} onPress={() => openPlaylist(p.id, p.name)} />}
       />
     </View>
   );

@@ -7,14 +7,16 @@ import { useRemote } from '../library/useRemote';
 import { CollectionActions } from '../music/CollectionActions';
 import { CollectionHeader } from '../music/CollectionHeader';
 import { CollectionPage } from '../music/CollectionPage';
-import { collectionMeta, coverUrl, requireClient } from '../music/media';
+import { collectionMeta, requireClient } from '../music/media';
 import { PlaylistOptionsSheet } from '../music/PlaylistOptionsSheet';
 import { TrackList } from '../music/TrackList';
 import { EmptyState } from '../StateView';
+import { usePlaylistCover } from '../../sync/covers';
 
 export function PlaylistScreen({ id, name }: { id: string; name?: string }) {
   const { data, error, loading, reload } = useRemote(`playlist:${id}`, () => requireClient().playlist(id));
   const [options, setOptions] = useState(false);
+  const playlistCover = usePlaylistCover();
   const playlist = data?.playlist;
   const songs = data?.songs ?? [];
   const context: QueueContext = { kind: 'playlist', id, name: playlist?.name ?? name ?? 'Playlist' };
@@ -25,7 +27,7 @@ export function PlaylistScreen({ id, name }: { id: string; name?: string }) {
         <>
           <CollectionHeader
             title={playlist.name}
-            coverUri={coverUrl(playlist.coverArt, 500)}
+            coverUri={playlistCover(playlist, 500)}
             byline={playlist.owner ? `Playlist by ${playlist.owner}` : 'Playlist'}
             meta={collectionMeta(songs)}
           >

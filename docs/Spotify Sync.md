@@ -100,6 +100,9 @@ Synced playlists are made in **your own** Navidrome account with the comment "Sy
 - If it isn't sure (below 80% confidence), it says **missing** rather than guess. A wrong song in a playlist is worse than a missing one.
 - Everything is matched again at every sync, so songs added to the library later fill the gaps by themselves.
 
+## Playlist covers
+A synced playlist shows its Spotify cover in Your Library, Home, Search, the playlist page and **Add to playlist**. The app matches them by the Navidrome playlist id (`src/sync/covers.ts`) and saves the image links, so they show before the sync server answers. The images load from Spotify, so they need internet. Other Navidrome clients don't see them. Where Spotify sends no image (such as Liked Songs), the server's own art is used.
+
 ## Linking on each platform
 Spotify only accepts a sign-in return address that is **HTTPS**, or `http://127.0.0.1:PORT`. It refuses `localhost`, and a home-network address like `http://192.168.1.126:...`. Custom ones like `huddle://` aren't documented, and the dashboard may reject them.
 
