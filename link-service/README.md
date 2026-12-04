@@ -6,7 +6,7 @@ or free downloads offered by the artist. A site's terms may restrict downloading
 
 ## Set up on the NAS
 1. `mkdir -p "/volume1/music/Huddle Added" && chown 1000:1000 "/volume1/music/Huddle Added"`
-2. In UGOS **Docker → Projects**, create a project, paste in [`compose.yaml`](compose.yaml) and deploy. The NAS downloads the code from GitHub and builds the image (no git needed); the first build takes a few minutes.
+2. Save [`nas/Dockerfile`](nas/Dockerfile) as `Dockerfile` in the project folder (`/volume1/docker/huddle-add`), then create a UGOS Docker project there with [`compose.yaml`](compose.yaml). The first build takes a few minutes.
 3. Open `http://<nas>:4535/api/health`. You should see `{"ok":true}`.
 
 ## Settings
@@ -27,7 +27,7 @@ or free downloads offered by the artist. A site's terms may restrict downloading
 - Meant for the home network or Tailscale. Don't expose it to the internet.
 
 ## Updating yt-dlp
-Sites change often. If downloads start failing, raise the yt-dlp version in `compose.yaml` (and `YTDLP_VERSION` in `Dockerfile`) push, then rebuild the project on the NAS with no cache of the old image.
+Sites change often. If downloads start failing, raise the yt-dlp version in `nas/Dockerfile` (and `YTDLP_VERSION` in `Dockerfile`) push, then rebuild the project on the NAS with no cache of the old image.
 
 ## Develop
 `npm ci && npm test` in this folder.
