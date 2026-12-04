@@ -64,7 +64,7 @@ These steps are for UGOS Pro (Docker → Projects).
          SYNC_INTERVAL: "60"
    ```
    `NAVIDROME_URL` must be the NAS's address on your home network. From inside Docker, `localhost` means the container itself, so it won't work. (`host.docker.internal` only works on Linux if you also add `extra_hosts: ["host.docker.internal:host-gateway"]`.) The same example, with comments, is `sync-service/compose.yaml`.
-4. Start it. The first time, the NAS downloads the image `ghcr.io/ieatfishfingers/huddle-sync`. It is built by a GitHub Actions workflow (`.github/workflows/huddle-sync.yml`) once the branch is pushed to `main`. If the NAS can't download it, the package is probably private: in GitHub → Packages, make it **public**, or log the NAS in to `ghcr.io`.
+4. Start it. The first time, the NAS downloads the image `ghcr.io/ieatfishfingers/huddle-sync`. It is built by a GitHub Actions workflow once that's enabled: the workflow is parked at `sync-service/ci/huddle-sync.yml`. Move it to `.github/workflows/huddle-sync.yml` and push to `main` from a machine whose GitHub login has the `workflow` scope (`gh auth refresh -h github.com -s workflow`); the first build starts straight away. If the NAS can't download it, the package is probably private: in GitHub → Packages, make it **public**, or log the NAS in to `ghcr.io`.
 5. Check it: open `http://192.168.1.126:4534/api/health` in a browser. You should see `{"ok":true,...}`.
 
 Settings reference: [`sync-service/README.md`](../sync-service/README.md).

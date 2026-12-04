@@ -85,6 +85,6 @@ The image is built from the **repo root** (the service shares a few files with t
 docker build -f sync-service/Dockerfile -t huddle-sync .
 ```
 
-GitHub Actions (`.github/workflows/huddle-sync.yml`) tests it and publishes `ghcr.io/ieatfishfingers/huddle-sync` for amd64 and arm64.
+GitHub Actions tests it and publishes `ghcr.io/ieatfishfingers/huddle-sync` for amd64 and arm64. The workflow is parked at `ci/huddle-sync.yml` until it's enabled: from a machine whose GitHub login has the `workflow` scope (`gh auth refresh -h github.com -s workflow`), run `git mv sync-service/ci/huddle-sync.yml .github/workflows/huddle-sync.yml`, commit and push to `main`.
 
 `compose.yaml` is an example for UGOS Pro (Docker, Projects). It explains how Navidrome's address works from inside the container, and how to make the data folder writable (the container runs as uid 1000). The step-by-step guide is in [`docs/Spotify Sync.md`](../docs/Spotify%20Sync.md).
