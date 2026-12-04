@@ -111,6 +111,12 @@ export function SettingsScreen() {
                 />
               )}
               <NavRow
+                icon="download"
+                label="Add from link"
+                detail="Save one song into the family library"
+                onPress={() => router.push('/add-from-link')}
+              />
+              <NavRow
                 icon="musical-notes"
                 label="Spotify sync"
                 detail="Copy your Spotify playlists into Huddle"

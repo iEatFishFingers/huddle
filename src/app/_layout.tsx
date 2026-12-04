@@ -34,6 +34,7 @@ export default function RootLayout() {
         <Stack.Screen name="queue" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="downloads" />
+        <Stack.Screen name="add-from-link" />
         <Stack.Screen name="spotify-sync" />
         <Stack.Screen name="spotify-callback" />
         <Stack.Screen name="spotify-missing" />

@@ -36,6 +36,9 @@ All in `src/components/screens/`, wired up by the thin route files.
 - **Downloads:** downloaded songs and active download jobs, with cancel, retry and remove. Downloads don't exist on web.
 - **Together:** reached from Home, Now Playing, Settings and the connect screen. It is the old home screen: your name, nearby sessions, host, join by address. Where listen together isn't available it shows the "needs the development build" message instead ([[Expo Go and Web]]).
 
+## Add from link
+Settings → Add from link (`add-from-link` route) is described in [[Add from Link#Using it]].
+
 ## Player UI
 - **Mini player** (`components/player/MiniPlayer.tsx`): docked above the tab bar through the tabs layout's custom `tabBar`. Shows the current song and play/pause, with a thin progress line. Tap it to open Now Playing. Hidden when the queue is empty.
 - **Now Playing** (modal): big cover, title and artist (tap to go to the album or artist), seek bar, shuffle, previous, play/pause, next, repeat, like, and a link to the queue. "Playing from" shows the queue context. Swipe down to close.

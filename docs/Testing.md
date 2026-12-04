@@ -35,3 +35,6 @@ The behaviour that matters (sync, Bluetooth, streaming) only shows up on hardwar
 4. Listen for echo or cut-outs, and watch the `[sync]` logs ([[Playback and Drift Correction#Logs]]).
 
 See [[Troubleshooting]] for what the logs mean.
+
+## Add from link
+`cd link-service && npm test`. See [[Add from Link#Testing]].

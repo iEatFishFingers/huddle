@@ -135,3 +135,15 @@ See [[Playback and Drift Correction#The iOS dropout lesson]].
 **Why:** it is simple, and it fills gaps by itself when songs are added to the library.
 
 **Consequences:** each sync reads the whole library, in pages of 500. Fine at family scale.
+
+## Add from link is its own container
+**Decision:** downloading runs in `huddle-add`, apart from `huddle-sync`. It takes one link at a time, from listed sites only, and is not connected to Spotify's missing songs.
+**Why:** yt-dlp needs frequent updates and write access to music, and a fault in it shouldn't stop playlist sync. Fetching missing commercial songs in bulk would be copying without permission, so there is no bulk mode.
+
+**Consequences:** a second port (4535) and project on the NAS. Missing songs still come from files you add yourself. See [[Add from Link]].
+
+## The NAS builds from a source archive
+**Decision:** the NAS has a plain Dockerfile that downloads `main` as a `.tar.gz` and builds it.
+**Why:** the NAS's Docker had no `git`, so it couldn't build from a GitHub address, and it didn't read `dockerfile_inline`.
+
+**Consequences:** two Dockerfiles to keep in step, and a rebuild is needed to update. A published image would be simpler if the GHCR workflow is switched on.

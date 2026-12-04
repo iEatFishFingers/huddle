@@ -1,0 +1,19 @@
+# For UGOS Pro: Docker > Projects > Create, paste this file, and put nas/Dockerfile in the project folder.
+# First make the one folder it may write to:
+#   mkdir -p "/volume1/music/Huddle Added" && chown 1000:1000 "/volume1/music/Huddle Added"
+services:
+  huddle-add:
+    build: .
+    image: huddle-add
+    container_name: huddle-add
+    restart: unless-stopped
+    ports:
+      - "4535:4535"
+    volumes:
+      # Only this subfolder is visible to the container, not the rest of your music.
+      - "/volume1/music/Huddle Added:/music"
+    environment:
+      NAVIDROME_URL: "http://192.168.1.126:4533"
+      # Navidrome usernames who may add songs, comma-separated. Empty means everyone with an account.
+      ALLOWED_USERS: ""
+      MAX_MINUTES: "20"

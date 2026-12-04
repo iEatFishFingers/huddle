@@ -48,10 +48,14 @@ HostCore  queue · members · playback state
 | [[Player]] | `src/player/` | Queue, playback engine, lock screen, scrobbling |
 | [[Navidrome Library]] | `src/library/` | Server client, likes, playlists, downloads |
 | [[Spotify Sync]] | `sync-service/`, `src/sync/` | A small service on the NAS that copies Spotify playlists into Navidrome |
+| [[Add from Link]] | `link-service/`, `src/add/` | A small service on the NAS that saves one song from a link |
 | [[Expo Go and Web]] | `src/together/support.ts`, `src/library/persist*.ts` | What works where |
 
 ## Spotify sync
 Outside the app, a small Node service called `huddle-sync` runs on the NAS next to Navidrome. It copies each person's Spotify playlists into their own Navidrome account every hour. The app only configures it and shows the results. See [[Spotify Sync]].
+
+## Add from link
+A second small service, `huddle-add`, runs in its own container. It downloads one song with yt-dlp into the music folder, where Navidrome picks it up. It is separate from `huddle-sync`. See [[Add from Link]].
 
 ## Key ideas
 1. **One source of truth.** Every change (play, seek, queue edits) goes to [[HostCore]], which validates it and broadcasts the new state. Phones never change shared state locally.
