@@ -13,6 +13,7 @@ import {
   statusLine,
   SyncApi,
   SyncApiError,
+  spotifyCovers,
 } from './client';
 
 let failures = 0;
@@ -176,6 +177,12 @@ async function main() {
   eq(relativeTime('2025-12-29T12:00:00Z', now), '3 days ago', 'days');
   eq(relativeTime('2026-01-01T13:00:00Z', now), 'just now', 'a clock a little ahead is not negative');
   eq(relativeTime('garbage', now), '', 'garbage');
+
+  console.log('spotify covers');
+  const synced = pl({ state: 'ok', matched: 0, total: 8, navidromePlaylistId: 'nd1' });
+  eq(spotifyCovers([{ ...synced, imageUrl: 'https://img/1' }]).nd1, 'https://img/1', 'keyed by the Navidrome playlist');
+  eq(Object.keys(spotifyCovers([synced])).length, 0, 'no image, no entry');
+  eq(Object.keys(spotifyCovers([{ ...pl({ state: 'never', matched: 0, total: 0 }), imageUrl: 'https://img/2' }])).length, 0, 'never synced, no entry');
 
   console.log(`\n${passes} passed, ${failures} failed`);
   if (failures > 0) throw new Error(`${failures} check(s) failed`);

@@ -244,3 +244,12 @@ export class SyncApi {
   missing = (id: string) => this.request<MissingResponse>('GET', `/api/playlists/${encodeURIComponent(id)}/missing`);
   importCsv = (req: ImportRequest) => this.request<ImportResponse>('POST', '/api/import/csv', req, IMPORT_TIMEOUT_MS);
 }
+
+/** Spotify cover URLs for synced playlists, keyed by the Navidrome playlist each one was written to. */
+export function spotifyCovers(playlists: SpotifyPlaylist[]): Record<string, string> {
+  const covers: Record<string, string> = {};
+  for (const p of playlists) {
+    if (p.imageUrl && p.status.navidromePlaylistId) covers[p.status.navidromePlaylistId] = p.imageUrl;
+  }
+  return covers;
+}

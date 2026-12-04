@@ -8,9 +8,9 @@ import { toast } from '../../ui/toast';
 import { Button } from '../Button';
 import { SongRow } from '../library/SongRow';
 import { useRemote } from '../library/useRemote';
-import { coverUrl } from '../music/media';
 import { RemoteState } from '../StateView';
 import { TextField } from '../TextField';
+import { usePlaylistCover } from '../../sync/covers';
 
 type Props = { song: Song; onDone: () => void };
 
@@ -23,6 +23,7 @@ export function AddToPlaylistSheet({ song, onDone }: Props) {
     if (!client) throw new Error('Sign in to your music server first.');
     return client.playlists();
   });
+  const playlistCover = usePlaylistCover();
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState('');
 
@@ -68,7 +69,7 @@ export function AddToPlaylistSheet({ song, onDone }: Props) {
           key={p.id}
           title={p.name}
           subtitle={p.songCount !== undefined ? `${p.songCount} songs` : undefined}
-          coverUri={coverUrl(p.coverArt, 120)}
+          coverUri={playlistCover(p, 120)}
           onPress={() => addTo(p.id, p.name)}
         />
       ))}

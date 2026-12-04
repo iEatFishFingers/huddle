@@ -18,6 +18,7 @@ import {
   normalizeSyncUrl,
   SyncApi,
   SyncApiError,
+  spotifyCovers,
 } from './client';
 import { makePkce } from './pkce';
 
@@ -49,13 +50,17 @@ type State = {
   linkBusy: boolean;
   linkError: string | null;
   lastImport: ImportResponse | null;
+  /** Spotify covers of synced playlists, saved so they show before the sync server answers. */
+  covers: SavedCovers | null;
 };
+
+type SavedCovers = { key: string; byPlaylist: Record<string, string> };
 
 /** A started link only counts for a while. */
 export const isPendingFresh = (p: PendingLink) => Date.now() - p.createdAt < PENDING_TTL_MS;
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-const saved = readJson<{ serverUrl?: string; pending?: PendingLink }>(FILE);
+const saved = readJson<{ serverUrl?: string; pending?: PendingLink; covers?: SavedCovers }>(FILE);
 let state: State = {
   override: saved?.serverUrl ?? null,
   pending: saved?.pending && isPendingFresh(saved.pending) ? saved.pending : null,
@@ -68,9 +73,12 @@ let state: State = {
   linkBusy: false,
   linkError: null,
   lastImport: null,
+  covers: saved?.covers ?? null,
 };
 const listeners = new Set<() => void>();
 let refreshing = false;
+/** The server + user whose covers have been fetched since the app started. */
+let coversFetched = '';
 
 function set(patch: Partial<State>) {
   state = { ...state, ...patch };
@@ -85,7 +93,14 @@ function subscribe(fn: () => void) {
 }
 
 function save() {
-  writeJson(FILE, { serverUrl: state.override ?? undefined, pending: state.pending ?? undefined });
+  writeJson(FILE, { serverUrl: state.override ?? undefined, pending: state.pending ?? undefined, covers: state.covers ?? undefined });
+}
+
+function setCovers(key: string, playlists: SpotifyPlaylist[]) {
+  const next = { key, byPlaylist: spotifyCovers(playlists) };
+  if (JSON.stringify(next) === JSON.stringify(state.covers)) return;
+  set({ covers: next });
+  save();
 }
 
 function setPending(pending: PendingLink | null) {
@@ -148,7 +163,10 @@ export const syncStore = {
     try {
       const config = await api.config();
       const account = await fetchAccount(api);
-      if (state.key === key) set({ config, ...account });
+      if (state.key === key) {
+        set({ config, ...account });
+        if (account.playlists) setCovers(key, account.playlists);
+      }
     } catch (e) {
       if (state.key === key) set({ error: errText(e) });
     } finally {
@@ -163,12 +181,33 @@ export const syncStore = {
     refreshing = true;
     try {
       const account = await fetchAccount(target.api);
-      if (state.key === target.key) set(account);
+      if (state.key === target.key) {
+        set(account);
+        if (account.playlists) setCovers(target.key, account.playlists);
+      }
     } catch {
       // the next tick tries again
     } finally {
       refreshing = false;
     }
+  },
+
+  /** Fetches the covers once per server + user. Quiet: without a sync server, playlists keep their own art. */
+  async loadCovers() {
+    const target = makeApi();
+    if (!target || coversFetched === target.key) return;
+    coversFetched = target.key;
+    try {
+      const { playlists } = await target.api.playlists();
+      if (makeApi()?.key === target.key) setCovers(target.key, playlists);
+    } catch {
+      coversFetched = ''; // not linked or unreachable: try again next time
+    }
+  },
+
+  /** The saved covers, if they belong to the current server + user. */
+  coversNow(covers: SavedCovers | null) {
+    return covers && covers.key === makeApi()?.key ? covers.byPlaylist : null;
   },
 
   /** Checks and saves a new sync server address. Resolves to a message when it can't be used, else null. */
