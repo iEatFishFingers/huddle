@@ -27,7 +27,9 @@ or free downloads offered by the artist. A site's terms may restrict downloading
 - Meant for the home network or Tailscale. Don't expose it to the internet.
 
 ## Updating yt-dlp
-Sites change often. If downloads start failing, raise the yt-dlp version in `nas/Dockerfile` (and `YTDLP_VERSION` in `Dockerfile`) push, then rebuild the project on the NAS with no cache of the old image.
+Sites change often. If downloads start failing, raise the yt-dlp version in the `Dockerfile` on the NAS and rebuild without cache. Update `nas/Dockerfile` and `YTDLP_VERSION` in `Dockerfile` to match.
+
+Full documentation: [docs/Add from Link.md](../docs/Add%20from%20Link.md).
 
 ## Develop
 `npm ci && npm test` in this folder.

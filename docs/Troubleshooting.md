@@ -27,3 +27,18 @@ Verbose logs are **dev-only** (`devLog` in `src/log.ts`). Release builds only pr
 | Echo between phones | Watch `[sync]` drift. Persistent large drift means [[Clock Sync]] is struggling: check Wi-Fi quality |
 | Android dev client QR scanner hangs | Use **Enter URL manually** with `http://<PC IP>:8081` |
 | Dev server started on 8082 | An old Metro still holds 8081. Stop it and restart on 8081, or the phones will load stale code |
+
+## Add from link
+See [[Add from Link]].
+
+| What you see | What to do |
+| --- | --- |
+| `unable to find 'git'` when deploying | The YAML is building from a GitHub address. Use the current `link-service/compose.yaml` with the NAS Dockerfile. |
+| `lstat …/huddle-add/Dockerfile: no such file or directory` | Put `Dockerfile` (no `.txt`) in the project folder. |
+| Path not found on the volume line | Create `/volume1/music/Huddle Added` first. |
+| "Can't reach the server" | Home Wi-Fi or Tailscale? Does `:4535/api/health` open? |
+| "Your music server sign-in didn't work" | Sign out of Huddle and in again. |
+| "The server can't reach Navidrome" | Check `NAVIDROME_URL`. |
+| "Couldn't get that link" | Read the container log. Often yt-dlp needs updating. |
+| "Couldn't save the song on the server" | `sudo chown 1000:1000 "/volume1/music/Huddle Added"`, then check the log. |
+| Added, but not in the library | Wait for Navidrome's scan, or start one in its web page. |

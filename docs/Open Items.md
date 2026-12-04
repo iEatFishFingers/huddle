@@ -75,3 +75,10 @@ These are already committed, but only take effect in a new EAS build. See [[Deve
 - [ ] Drag-to-reorder in the [[Queue]] instead of up/down arrows.
 - [ ] Show each listener's sync status (in sync, buffering, behind) next to their avatar.
 - [ ] Host hand-off when the host leaves, instead of ending the session for everyone.
+
+## Add from link
+Deployed on the NAS and working. See [[Add from Link]].
+
+- [ ] Run one real download after the stereo-preference and tagging steps on each site you use.
+- [ ] Keep the two Dockerfiles in step, or publish an image instead.
+- [ ] HTTPS before any access from outside the home network or Tailscale.

@@ -52,3 +52,9 @@ Bluetooth LE terms. The host exposes a "session info" value that joiners read. S
 
 ## Development build
 A custom version of the app that includes Huddle's native modules. It replaces Expo Go. See [[Development Setup]].
+
+## huddle-add
+The service behind [[Add from Link]].
+
+## yt-dlp
+The open-source downloader huddle-add runs.

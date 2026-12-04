@@ -179,6 +179,14 @@ Branch: `feature/spotify-player`
 
 ---
 
+## 11. Add from link
+Added a way to save one song from a web link ([[Add from Link]]). Deploying it to the NAS took three tries:
+1. Building from a GitHub address failed: the NAS had no `git`.
+2. An inline Dockerfile in the YAML was ignored.
+3. A plain Dockerfile in the project folder, downloading a source archive, worked.
+
+The laptop's newer Docker had accepted the first two, so passing there didn't show they would work on the NAS.
+
 ## Lessons learned
 - **Seeking is the enemy of smooth sync.** Correct small drift by adjusting the playback rate, and fix the start offset at the source.
 - **Read the native code of the audio library.** The iOS dropout came from a hidden side effect in `setPlaybackRate`, and it only showed up on one platform.
