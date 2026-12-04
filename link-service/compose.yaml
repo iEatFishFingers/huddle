@@ -1,10 +1,10 @@
-# For UGOS Pro (Docker > Projects) or `docker compose up -d --build` from this folder in a copy of the repo.
+# For UGOS Pro: Docker > Projects > Create, paste this whole file, deploy. The NAS builds it from GitHub.
 # First make the one folder it may write to:
 #   mkdir -p "/volume1/music/Huddle Added" && chown 1000:1000 "/volume1/music/Huddle Added"
 services:
   huddle-add:
     build:
-      context: ..
+      context: "https://github.com/iEatFishFingers/huddle.git#feature/add-from-link"
       dockerfile: link-service/Dockerfile
     image: huddle-add
     container_name: huddle-add
