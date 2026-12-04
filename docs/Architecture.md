@@ -47,7 +47,11 @@ HostCore  queue · members · playback state
 | [[UI and Navigation]] | `src/app/`, `src/components/` | Expo Router screens |
 | [[Player]] | `src/player/` | Queue, playback engine, lock screen, scrobbling |
 | [[Navidrome Library]] | `src/library/` | Server client, likes, playlists, downloads |
+| [[Spotify Sync]] | `sync-service/`, `src/sync/` | A small service on the NAS that copies Spotify playlists into Navidrome |
 | [[Expo Go and Web]] | `src/together/support.ts`, `src/library/persist*.ts` | What works where |
+
+## Spotify sync
+Outside the app, a small Node service called `huddle-sync` runs on the NAS next to Navidrome. It copies each person's Spotify playlists into their own Navidrome account every hour. The app only configures it and shows the results. See [[Spotify Sync]].
 
 ## Key ideas
 1. **One source of truth.** Every change (play, seek, queue edits) goes to [[HostCore]], which validates it and broadcasts the new state. Phones never change shared state locally.

@@ -16,6 +16,7 @@ These notes are linked with `[[wikilinks]]`. Open the `docs/` folder as an [Obsi
 - [[Player]]: the queue, the playback engine, the lock screen, scrobbling
 - [[Navidrome Library]]: the server client, likes, playlists, downloads
 - [[UI and Navigation]]: tabs, mini player, Now Playing, the queue screen
+- [[Spotify Sync]]: copy Spotify playlists into Navidrome, set up on the NAS
 
 ## Listen together: how it works
 - [[Discovery]]: finding nearby sessions over Bluetooth LE

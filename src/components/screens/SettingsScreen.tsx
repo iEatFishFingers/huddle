@@ -36,7 +36,7 @@ function NavRow({ icon, label, detail, onPress }: { icon: IconName; label: strin
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -110,6 +110,12 @@ export function SettingsScreen() {
                   onPress={() => router.push('/downloads')}
                 />
               )}
+              <NavRow
+                icon="musical-notes"
+                label="Spotify sync"
+                detail="Copy your Spotify playlists into Huddle"
+                onPress={() => router.push('/spotify-sync')}
+              />
             </Section>
 
             <Section title="About">

@@ -27,6 +27,17 @@ Things that are known but not done yet, roughly in priority order.
   - Watch `[sync] start drift …, start lead now …` settle after a few plays.
 - [ ] **The host name fix:** a custom name shows in the member list on both phones.
 
+## Spotify sync
+Described in [[Spotify Sync]]. The code is done and unit-tested; nothing has run against the real services yet.
+
+- [ ] **Test linking for real** against the Spotify dashboard: is `huddle://spotify-callback` accepted? Try web at `127.0.0.1`, the development build, and Expo Go (paste mode).
+- [ ] **First real sync** against the NAS's Navidrome: check that `search3` with an empty query pages through the whole library, and that `isrc` is present in the Navidrome 0.65 responses.
+- [ ] **`docker build` and the first GHCR publish.** Docker isn't on the dev laptop. Check the image runs on the NAS (uid 1000 can write the data folder), then make the package public.
+- [ ] **Confirm whether family members need Spotify Premium** (the owner does).
+- [ ] **HTTPS through a Cloudflare Tunnel**, then add the https redirect address to the Spotify dashboard and `SPOTIFY_REDIRECT_URIS`.
+- [ ] **Review matching quality** on the real libraries: look at what shows as missing and why.
+- [ ] Move the app's stored Navidrome token into `expo-secure-store` (see Ideas). The sync service now relies on that token too.
+
 ## Player limitations
 Described in [[Player#Known limitations]].
 
