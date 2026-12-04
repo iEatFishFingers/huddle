@@ -82,3 +82,8 @@ Deployed on the NAS and working. See [[Add from Link]].
 - [ ] Run one real download after the stereo-preference and tagging steps on each site you use.
 - [ ] Keep the two Dockerfiles in step, or publish an image instead.
 - [ ] HTTPS before any access from outside the home network or Tailscale.
+
+### Tech debt (parked, to do another time)
+- [ ] **Redirects aren't checked.** `ALLOWED_SITES` is only applied to the pasted link, not to addresses that site redirects to (`link-service/src/links.ts`, `download.ts`).
+- [ ] **Plain HTTP.** The Navidrome sign-in token travels unencrypted to port 4535. Until fixed, keep it on the home network or Tailscale.
+- [ ] **The NAS Dockerfile may still download the feature branch.** Change its `ADD` line to `heads/main.tar.gz` before the next rebuild, then delete `feature/add-from-link`.

@@ -42,6 +42,8 @@ The push starts the first build. Then make the package public in GitHub → Pack
 
 ## After that
 
+- **Add from link tech debt:** unchecked redirects, plain HTTP, and the NAS Dockerfile's branch. See [docs/Open Items.md](docs/Open%20Items.md#tech-debt-parked-to-do-another-time).
+
 - **Cloudflare Tunnel + a domain** (about £8 a year): family access without Tailscale, HTTPS for Navidrome and huddle-sync, smoother Spotify linking (no copy-paste step), and hosting for the web app.
 - **Onboard the family:** a Navidrome account each (not admin), their Spotify emails in the developer app, Huddle on their phones.
 - **Player limitations** found in the build (lock-screen Previous after a jump, native history never trimmed, iOS stall reads as pause, Android end-of-queue detection). See [docs/Player.md](docs/Player.md#known-limitations).
